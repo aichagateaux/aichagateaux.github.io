@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aicha Gâteaux, commandes et livraisons</title>
+<meta name="description" content="Commandes et livraisons d'Aicha Gâteaux et pâtisseries">
+<meta name="theme-color" content="#b0174f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="offline" hidden>Pas de connexion internet. Les changements reprendront au retour du réseau.</div>
+<div id="alert" role="alert" hidden><p id="alertTxt"></p><button type="button" id="alertOk">Vu</button></div>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>Aicha Gâteaux et pâtisseries<small id="today">Commandes et livraisons</small></h1>
+   <span class="who" id="who" hidden></span>
+   <button class="hbtn" id="installBtn" type="button" hidden>Installer l'application</button>
+   <button class="hbtn" id="logoutBtn" type="button" hidden>Se déconnecter</button>
+   <button class="new" id="btnNew" type="button" hidden>+ Nouvelle commande</button>
+  </div>
+  <nav aria-label="Vues" id="nav"></nav>
+ </div>
+</header>
+<main class="wrap">
+ <div id="state">Chargement…</div>
+
+ <div id="login" class="gate" hidden>
+  <h2>Connexion</h2>
+  <form id="loginF">
+   <label>Identifiant<input id="lId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+   <label>Mot de passe<input id="lPw" type="password" autocomplete="current-password" required></label>
+   <p id="lErr" class="err" hidden></p>
+   <button type="submit" class="btn">Se connecter</button>
+   <p class="help">Identifiant ou mot de passe oublié ? Demandez au gérant, il peut changer votre mot de passe.</p>
+  </form>
+ </div>
+
+ <div id="setup" class="gate" hidden>
+  <h2>Première installation</h2>
+  <p class="help" style="text-align:center;margin-bottom:12px">Créez le compte du gérant. Il pourra ensuite ajouter la réceptionniste et les livreurs.</p>
+  <form id="setupF">
+   <label>Code d'installation (reçu avec le lien)<input id="sCode" required inputmode="numeric" autocomplete="off"></label>
+   <label>Votre nom<input id="sNom" required autocomplete="name"></label>
+   <label>Votre téléphone<input id="sTel" type="tel" inputmode="tel"></label>
+   <label>Identifiant de connexion<input id="sId" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ex. aicha" autocomplete="username"></label>
+   <label>Mot de passe (6 caractères minimum)<input id="sPw" type="password" required minlength="6" autocomplete="new-password"></label>
+   <label>Répéter le mot de passe<input id="sPw2" type="password" required minlength="6" autocomplete="new-password"></label>
+   <p id="sErr" class="err" hidden></p>
+   <button type="submit" class="btn">Créer le compte gérant</button>
+  </form>
+ </div>
+
+ <div id="gate" class="gate" hidden>
+  <h2>Accès désactivé</h2>
+  <p class="help" style="text-align:center">Ce compte n'a plus accès à l'application. Contactez le gérant.</p>
+ </div>
+
+ <div id="app" hidden>
+  <div class="tip" id="notifTip" hidden><p id="notifTxt">Activez les notifications pour être prévenu dès qu'une livraison est prête, même téléphone verrouillé.</p><button type="button" id="notifBtn">Activer les notifications</button></div>
+  <section class="stats" id="stats" aria-label="Chiffres"></section>
+  <div class="bar" id="bar">
+   <h2 id="vTitle">Livraisons et retraits du jour</h2>
+   <input type="search" id="q" placeholder="Chercher un client, un gâteau, un téléphone" aria-label="Rechercher">
+   <select id="fStat" aria-label="Filtrer par statut"><option value="">Tous les statuts</option></select>
+   <input type="date" id="fDate" aria-label="Choisir une date">
+   <button type="button" id="csvBtn" hidden>Exporter (Excel)</button>
+  </div>
+  <section class="list" id="list" aria-live="polite"></section>
+
+  <section class="team" id="team" hidden>
+   <h3>Ajouter une personne</h3>
+   <p class="help">Ajoutez la réceptionniste et les livreurs. Donnez-leur un identifiant et un mot de passe pour qu'ils se connectent sur leur téléphone. Un livreur sans smartphone peut être ajouté sans identifiant : vous lui enverrez sa fiche par WhatsApp.</p>
+   <form id="pF" class="row" style="padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+    <label>Nom<input id="pNom" required></label>
+    <label>Téléphone<input id="pTel" type="tel" inputmode="tel"></label>
+    <label>Rôle<select id="pRole"><option value="livreur">Livreur</option><option value="reception">Réceptionniste</option></select></label>
+    <label>Identifiant (facultatif)<input id="pId" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ex. moussa"></label>
+    <label>Mot de passe<input id="pPw" type="text" autocomplete="off" placeholder="6 caractères minimum"></label>
+    <div style="display:flex;align-items:end"><button type="submit" class="pri" id="pSave" style="width:100%">Ajouter</button></div>
+    <p id="pErr" class="err" hidden style="grid-column:1/-1"></p>
+   </form>
+   <h3>Personnel</h3>
+   <div id="pList"></div>
+  </section>
+
+  <section id="bilan" hidden>
+   <div class="bar"><h2 id="bTitle">Bilan des ventes</h2><input type="month" id="bMois" aria-label="Choisir le mois"></div>
+   <section class="stats" id="bStats"></section>
+   <h3 style="font-size:22px;margin:18px 0 8px">Par jour</h3>
+   <div id="bJours" class="bars"></div>
+   <h3 style="font-size:22px;margin:22px 0 8px">Par mois, sur 12 mois</h3>
+   <div id="bMoisL" class="bars"></div>
+   <h3 style="font-size:22px;margin:22px 0 8px">Gâteaux les plus vendus ce mois</h3>
+   <div id="bTop" class="bars"></div>
+   <p class="help" style="margin-top:14px">Les ventes sont comptées à la date de la commande. « Encaissé » = commandes payées + acomptes reçus sur les autres.</p>
+  </section>
+
+  <section id="clients" hidden>
+   <div class="bar"><h2>Clients</h2><input type="search" id="cq" placeholder="Chercher un nom ou un téléphone" aria-label="Chercher un client"></div>
+   <p class="help" style="margin-bottom:12px">Les fiches se créent toutes seules à partir des commandes, en reconnaissant le numéro de téléphone.</p>
+   <div class="list" id="cliList"></div>
+  </section>
+
+  <section class="team" id="catalogue" hidden>
+   <p class="help">Vos gâteaux et pâtisseries avec leur prix. À la prise de commande, on les choisit dans cette liste et le prix se remplit tout seul. Cochez « Prix libre » pour un gâteau dont le prix change à chaque commande. Une modification de prix ne change pas les commandes déjà enregistrées.</p>
+   <form id="catF" class="row" style="padding:12px">
+    <input id="catNom" required placeholder="Nom du gâteau" aria-label="Nom du gâteau" style="flex:2 1 200px">
+    <input id="catPrix" type="number" min="0" step="1" inputmode="numeric" required placeholder="Prix en FCFA" aria-label="Prix en FCFA" style="flex:1 1 130px">
+    <button type="submit" class="pri">Ajouter</button>
+   </form>
+   <div id="catList"></div>
+  </section>
+ </div>
+</main>
+
+<dialog id="dlg">
+ <form id="f">
+  <h2 id="fTitle">Nouvelle commande</h2>
+  <div class="g">
+   <label>Téléphone<input id="tel" type="tel" inputmode="tel" autocomplete="off"></label>
+   <label>Client<input id="client" required autocomplete="off"></label>
+  </div>
+  <p id="cliInfo" class="help" hidden style="background:var(--rasp2);border-radius:10px;padding:10px 12px"></p>
+  <div class="g"><label id="catPickL">Choisir dans le catalogue<select id="catPick"></select></label></div>
+  <div class="g">
+   <label>Gâteau ou pâtisserie<input id="gateau" required list="gateaux" autocomplete="off"></label>
+   <label>Quantité<input id="qte" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+   <label>Prix unitaire (FCFA)<input id="prix" type="number" min="0" step="1" inputmode="numeric"></label>
+   <label>Acompte versé (FCFA)<input id="acompte" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+  </div>
+  <datalist id="gateaux"></datalist>
+  <div class="g">
+   <label>Date<input id="date" type="date" required></label>
+   <label>Heure<input id="heure" type="time"></label>
+   <label>Statut<select id="statut"></select></label>
+  </div>
+  <fieldset><legend>Livraison ou retrait</legend>
+   <label><input type="radio" name="mode" id="mLiv" value="livraison" checked> Livraison</label>
+   <label><input type="radio" name="mode" id="mRet" value="retrait"> Retrait en boutique</label>
+  </fieldset>
+  <div class="g" id="livG">
+   <label>Adresse de livraison<textarea id="adresse" rows="2"></textarea></label>
+   <label>Livreur<select id="livreur"></select></label>
+   <label>Frais de livraison (FCFA)<input id="frais" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+  </div>
+  <label>Notes (message sur le gâteau, allergies…)<textarea id="notes" rows="2"></textarea></label>
+  <div class="foot">
+   <span class="tot" id="tot">Total : 0 FCFA</span>
+   <button type="button" class="btn del" id="btnDel" hidden>Supprimer</button>
+   <button type="button" class="btn ghost" id="btnCancel">Annuler</button>
+   <button type="submit" class="btn" id="btnSave">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="conf">
+ <form method="dialog">
+  <h2 id="confTitle">Supprimer cette commande ?</h2>
+  <p id="confTxt"></p>
+  <div class="foot">
+   <button class="btn ghost" value="non">Annuler</button>
+   <button class="btn del" value="oui" id="confOk">Supprimer</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="valid">
+ <form id="vf">
+  <h2>Valider la livraison</h2>
+  <p id="validTxt" style="margin:0"></p>
+  <button type="button" class="btn ghost" id="vGps">Prendre ma position</button>
+  <p id="vGpsTxt" class="help" style="margin:0"></p>
+  <details id="vManual"><summary class="help" style="cursor:pointer">La position ne marche pas ? Collez-la depuis Google Maps</summary>
+   <label style="margin-top:8px">Position<input id="vPos" autocomplete="off" placeholder="ex. 14.6937, -17.4441 ou lien Google Maps"></label>
+  </details>
+  <p class="help" style="margin:0">Le client a-t-il payé à la livraison ?</p>
+  <p id="vErr" class="err" hidden></p>
+  <div class="foot">
+   <button type="button" class="btn ghost" id="vCancel">Annuler</button>
+   <button type="button" class="btn" data-v="livree">Livrée, pas encore payée</button>
+   <button type="button" class="btn ok" data-v="payee">Livrée et payée</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="pwDlg">
+ <form id="pwF">
+  <h2>Mot de passe</h2>
+  <p id="pwFor" style="margin:0;font-weight:700"></p>
+  <label id="pwIdL">Identifiant<input id="pwId" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+  <label>Nouveau mot de passe (6 caractères minimum)<input id="pwNew" type="text" autocomplete="off" minlength="6" required></label>
+  <p id="pwErr" class="err" hidden></p>
+  <div class="foot">
+   <button type="button" class="btn ghost" id="pwCancel">Annuler</button>
+   <button type="submit" class="btn" id="pwSave">Enregistrer</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="shareDlg">
+ <form id="shareF">
+  <h2 id="shareTitle">Reçu</h2>
+  <pre id="shareTxt" style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;font:15px/1.5 'Nunito Sans',sans-serif"></pre>
+  <p id="shareTo" class="help" style="margin:0"></p>
+  <div class="foot">
+   <button type="button" class="btn ghost" id="shareClose">Fermer</button>
+   <button type="button" class="btn ghost" id="shareCopy">Copier</button>
+   <a class="btn" id="shareWa" target="_blank" rel="noopener" style="background:#1f8f4e">Envoyer par WhatsApp</a>
+  </div>
+ </form>
+</dialog>
+<div id="msg" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
