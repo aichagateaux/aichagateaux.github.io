@@ -2,7 +2,7 @@
 
 Application web installable (PWA) pour gérer les commandes et les livraisons de la pâtisserie.
 
-- **Adresse de l'application** : https://aichagateau1.github.io/
+- **Adresse de l'application** : https://aichagateaux.github.io/
 - **Rôles** : gérant (accès à tout), réceptionniste (prend les commandes), livreur (voit ses livraisons et les valide).
 - **Données** : Supabase (projet `aicha-gateaux`, région Paris). La sécurité est assurée par les règles de la base (Row Level Security) : un livreur ne voit que ses propres livraisons.
 - **Notifications** : le livreur reçoit une notification quand une de ses commandes passe à « Prête ».

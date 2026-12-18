@@ -1,5 +1,5 @@
 // Service worker : fonctionne hors ligne et reçoit les notifications
-const VERSION = "aicha-v2";
+const VERSION = "aicha-v3";
 const FICHIERS = ["./", "index.html", "style.css", "app.js", "config.js", "vendor/supabase.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
